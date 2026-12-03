@@ -53,7 +53,8 @@ Publicado, ele serve primeiro o que está guardado.
 
 ## Estado atual (03/12/2026)
 - Prompts 1, 2 e 3 implementados e testados no navegador do computador (390px e 800px).
-- Commit local feito na `main`. Ainda não existe repositório no GitHub nem push.
+- Repositório público: https://github.com/felipealmeidamx91-rgb/cifras-da-missa (`main` enviada
+  em 03/12/2026). O GitHub Pages ainda precisa ser ativado em Settings > Pages.
 - Falta conferir num Android de verdade: instalar o app, modo avião, "Colar cifra",
   tela sempre acesa e importação de arquivos. Lighthouse ainda não foi rodado.
 - O ícone é provisório (cruz branca em fundo vermelho).
