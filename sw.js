@@ -1,6 +1,6 @@
 /* sw.js — guarda os arquivos do app para ele abrir sem internet.
    SUBA A VERSÃO A CADA PUBLICAÇÃO: é isso que faz os aparelhos pegarem os arquivos novos. */
-var VERSAO = 'cifras-v1';
+var VERSAO = 'cifras-v2';
 var FONTES = 'cifras-fontes';
 var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(self.location.hostname);
 var ARQUIVOS = [

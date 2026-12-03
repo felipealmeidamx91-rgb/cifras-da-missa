@@ -834,7 +834,7 @@
     $('cel-faixa').setAttribute('data-cor', info.cor);
     $('cel-tempo').textContent = NOME_TEMPO[info.tempo];
     $('cel-cor').textContent = NOME_COR[info.cor];
-    $('cel-ano').textContent = 'Domingos: Ano ' + info.anoDomingo + ' · Semana: Ano ' + info.anoSemana;
+    $('cel-ano').textContent = 'Domingos: Ano ' + info.anoDomingo + '\nSemana: Ano ' + info.anoSemana;
     var m = limpar($('cel-marcas'));
     m.appendChild(marca('Glória', info.gloria));
     m.appendChild(marca('Aleluia', info.aleluia));
@@ -1061,14 +1061,14 @@
             p[0] === 'salmo' && refrao ? el('span', { class: 'refrao', text: 'Refrão: ' + refrao }) : null,
             m ? el('strong', { text: m.titulo }) : el('span', { class: 'suave', text: 'Nenhuma música escolhida' })
           ]),
-          btn(m ? 'Trocar' : 'Escolher', function () {
+          el('div', { class: 'acoes' }, [btn(m ? 'Trocar' : 'Escolher', function () {
             escolherMusica(p[0], p[1], info.tempo).then(function (id) {
               if (!id) return;
               roteiro[p[0]] = id;
               gravar();
             });
           }, '', { 'aria-label': (m ? 'Trocar' : 'Escolher') + ' música: ' + p[1] }),
-          m ? btn('✕', function () { delete roteiro[p[0]]; gravar(); }, '', { 'aria-label': 'Tirar a música de ' + p[1] }) : null
+          m ? btn('✕', function () { delete roteiro[p[0]]; gravar(); }, '', { 'aria-label': 'Tirar a música de ' + p[1] }) : null])
         ]);
       })));
     });

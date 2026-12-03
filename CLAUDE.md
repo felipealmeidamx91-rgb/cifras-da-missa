@@ -9,7 +9,9 @@ HTML + CSS + JS puro. Sem framework, sem build, sem npm no app. Só caminhos rel
 (publica no GitHub Pages, na raiz da `main`).
 
 ## Arquivos
-- `index.html`: marcação e todo o CSS (visual "Missal": branco, #111, vermelho #B00020).
+- `index.html`: marcação e todo o CSS. Visual moderno (03/12/2026, a pedido do Felipe): fundo
+  branco, #111, vermelho #B00020, cantos arredondados, blocos em fundo suave e o cartão da
+  celebração inteiro na cor litúrgica. Letra grande e alto contraste continuam obrigatórios.
 - `app.js`: telas e lógica. No topo ficam as funções puras de cifra (testáveis em Node).
 - `lit.js`: calendário litúrgico. `litInfo(data)` devolve nome, tempo, cor, anos, Glória,
   Aleluia e Sequência. Funciona sem internet.
