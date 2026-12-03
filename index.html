@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Cifras da Missa</title>
+<meta name="description" content="Cifras, roteiro e leituras para o músico da missa. Funciona sem internet.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap">
+<style>
+:root {
+  --fundo: #ffffff; --texto: #111111; --destaque: #B00020; --sobre-destaque: #ffffff;
+  --suave: #4a4a4a; --linha: #111111; --realce: #f3f0ea;
+  --lit-roxo: #5B2A86; --lit-verde: #1B7F3B; --lit-vermelho: #B00020;
+  --lit-rosa: #E889AE; --lit-branco: #ffffff;
+  --f-titulo: 'Literata', Georgia, 'Times New Roman', serif;
+  --f-texto: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
+  --f-cifra: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --abas: 68px;
+}
+[data-tema="escuro"] {
+  --fundo: #000000; --texto: #ffffff; --destaque: #FF6B7A; --sobre-destaque: #000000;
+  --suave: #cfcfcf; --linha: #ffffff; --realce: #1c1c1c;
+  --lit-roxo: #A77BE0; --lit-verde: #45C46F; --lit-vermelho: #FF4D5E;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fundo); color: var(--texto);
+  font-family: var(--f-texto); line-height: 1.45;
+  padding-bottom: calc(var(--abas) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+main { max-width: 820px; margin: 0 auto; padding: 16px; }
+h1, h2, h3 { font-family: var(--f-titulo); line-height: 1.2; margin: 0 0 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--destaque); padding-bottom: 8px; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.15rem; margin-top: 20px; }
+h1:focus { outline: none; }
+p { margin: 0 0 12px; }
+a { color: var(--destaque); }
+.rubrica { color: var(--destaque); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: .85rem; }
+.suave { color: var(--suave); }
+
+/* Botões e campos */
+.btn, button.chip, input, select, textarea { font: inherit; color: inherit; }
+.btn {
+  min-height: 50px; min-width: 50px; padding: 8px 16px;
+  background: var(--fundo); color: var(--texto);
+  border: 2px solid var(--linha); border-radius: 4px;
+  font-weight: 700; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+}
+.btn:active { background: var(--realce); }
+.btn.principal { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
+.btn.perigo { border-color: var(--destaque); color: var(--destaque); }
+.btn[aria-pressed="true"] { background: var(--texto); color: var(--fundo); }
+.btn:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+.campo { display: block; margin-bottom: 14px; }
+.campo > span { display: block; font-weight: 700; margin-bottom: 4px; }
+input[type="text"], input[type="search"], input[type="url"], input[type="date"], select, textarea {
+  width: 100%; min-height: 50px; padding: 8px 12px;
+  background: var(--fundo); color: var(--texto);
+  border: 2px solid var(--linha); border-radius: 4px;
+}
+textarea { min-height: 200px; resize: vertical; }
+textarea.cifra { font-family: var(--f-cifra); font-size: .9rem; white-space: pre; overflow-x: auto; min-height: 320px; }
+[data-tema="escuro"] input[type="date"] { color-scheme: dark; }
+.linha { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.linha.cheia > * { flex: 1 1 140px; }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+button.chip {
+  min-height: 50px; padding: 6px 14px; background: var(--fundo); color: var(--texto);
+  border: 2px solid var(--linha); border-radius: 4px; cursor: pointer;
+}
+button.chip[aria-pressed="true"] { background: var(--texto); color: var(--fundo); font-weight: 700; }
+button.chip[aria-pressed="true"]::before { content: "✓ "; }
+.etiqueta {
+  display: inline-block; border: 2px solid var(--linha); border-radius: 4px;
+  padding: 0 8px; font-size: .8rem; margin: 2px 4px 2px 0;
+}
+.etiqueta.tempo { border-style: dashed; }
+.etiqueta.exemplo { border-color: var(--destaque); color: var(--destaque); font-weight: 700; }
+
+/* Barra de data */
+.barra-data { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; margin-bottom: 10px; }
+.barra-data .btn { font-size: 1.3rem; padding: 0; }
+.data-centro { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; }
+.fonte { font-size: .8rem; margin: 12px 0 0; }
+.btn.escolha { width: 100%; justify-content: flex-start; text-align: left; margin-bottom: 8px; }
+dialog input[type="search"] { margin-bottom: 8px; }
+.atalhos-data { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+
+/* Cartões */
+.cartao { display: flex; border: 2px solid var(--linha); border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
+.cartao .faixa { flex: 0 0 16px; border-right: 2px solid var(--linha); background: var(--lit-verde); }
+.faixa[data-cor="roxo"] { background: var(--lit-roxo); }
+.faixa[data-cor="verde"] { background: var(--lit-verde); }
+.faixa[data-cor="vermelho"] { background: var(--lit-vermelho); }
+.faixa[data-cor="rosa"] { background: var(--lit-rosa); }
+.faixa[data-cor="branco"] { background: var(--lit-branco); }
+.cartao-corpo { padding: 14px 16px; flex: 1; min-width: 0; }
+.cartao-corpo h2 { font-size: 1.5rem; margin-bottom: 6px; }
+.dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 12px 0; }
+.dados dt { font-size: .8rem; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+.dados dd { margin: 0; font-weight: 700; }
+.marcas { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.marcas li { border: 2px solid var(--linha); border-radius: 4px; padding: 4px 10px; font-weight: 700; }
+.marcas li.nao { border-style: dashed; font-weight: 400; color: var(--suave); }
+.caixa { border: 2px solid var(--linha); border-radius: 4px; padding: 14px 16px; margin-bottom: 16px; }
+.caixa.aviso-caixa { border-color: var(--destaque); }
+
+/* Listas */
+.lista { list-style: none; padding: 0; margin: 0 0 16px; }
+.lista > li { border: 2px solid var(--linha); border-radius: 4px; margin-bottom: 10px; }
+.item-musica { display: flex; align-items: stretch; }
+.item-musica .abrir {
+  flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit;
+  padding: 10px 14px; cursor: pointer; min-height: 60px;
+}
+.item-musica .abrir strong { display: block; font-family: var(--f-titulo); font-size: 1.1rem; }
+.item-musica .lapis { border: 0; border-left: 2px solid var(--linha); border-radius: 0; }
+.item-lote { padding: 12px 14px; }
+.item-lote strong { display: block; margin-bottom: 8px; font-family: var(--f-titulo); }
+.item-lote .chips { margin-bottom: 6px; }
+.item-lote button.chip { min-height: 44px; padding: 4px 10px; font-size: .9rem; }
+
+/* Roteiro */
+.passo { padding: 10px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.passo .info { flex: 1 1 200px; min-width: 0; }
+.passo .info .rubrica { display: block; }
+.passo .info strong { font-family: var(--f-titulo); font-size: 1.1rem; }
+.passo .refrao { display: block; font-style: italic; }
+
+/* Tocar */
+.tocar-barra {
+  position: sticky; top: 0; z-index: 5; background: var(--fundo);
+  border-bottom: 2px solid var(--linha); padding: 8px 0; margin-bottom: 12px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.tocar-barra .grupo { display: flex; align-items: center; gap: 4px; }
+.tocar-barra .grupo span { min-width: 3.2em; text-align: center; font-weight: 700; font-size: .9rem; }
+.tocar-barra .btn { padding: 4px 8px; }
+pre.cifra {
+  font-family: var(--f-cifra); font-size: 20px; line-height: 1.5; margin: 0 0 40vh;
+  white-space: pre; overflow-x: auto;
+}
+pre.cifra .ac { color: var(--destaque); font-weight: 700; }
+.leitura { margin-bottom: 20px; }
+.leitura .texto { white-space: pre-line; font-size: 1.05rem; }
+
+/* Abas */
+nav.abas {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: var(--fundo); border-top: 2px solid var(--linha);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+nav.abas a {
+  min-height: var(--abas); display: flex; align-items: center; justify-content: center;
+  color: var(--texto); text-decoration: none; font-weight: 700; font-size: .95rem;
+  border-top: 6px solid transparent;
+}
+nav.abas a[aria-current="page"] { color: var(--destaque); border-top-color: var(--destaque); }
+body.tocando nav.abas { display: none; }
+body.tocando { padding-bottom: 0; }
+
+/* Aviso e confirmação na página */
+#aviso {
+  position: fixed; left: 12px; right: 12px; z-index: 30;
+  bottom: calc(var(--abas) + env(safe-area-inset-bottom, 0px) + 12px);
+  max-width: 600px; margin: 0 auto; padding: 12px 16px;
+  background: var(--texto); color: var(--fundo);
+  border: 2px solid var(--fundo); border-radius: 4px; font-weight: 700; text-align: center;
+}
+#aviso.erro { background: var(--destaque); color: var(--sobre-destaque); }
+dialog {
+  background: var(--fundo); color: var(--texto); border: 2px solid var(--linha); border-radius: 4px;
+  padding: 20px; width: min(92vw, 520px); max-height: 88vh; overflow: auto;
+}
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+dialog .linha { justify-content: flex-end; margin: 16px 0 0; }
+
+@media (min-width: 700px) {
+  nav.abas a { font-size: 1.1rem; }
+  .atalhos-data { grid-template-columns: 200px 200px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main id="conteudo">
+
+  <!-- MISSA -->
+  <section id="tela-hoje" class="tela" hidden>
+    <h1 tabindex="-1">Missa</h1>
+    <div class="barra-data" role="group" aria-label="Escolher a data">
+      <button type="button" class="btn" id="btn-ant" aria-label="Dia anterior">◀</button>
+      <input type="date" id="campo-data" aria-label="Data da missa">
+      <button type="button" class="btn" id="btn-prox" aria-label="Próximo dia">▶</button>
+    </div>
+    <div class="atalhos-data">
+      <button type="button" class="btn" id="btn-hoje">Hoje</button>
+      <button type="button" class="btn" id="btn-domingo">Domingo</button>
+    </div>
+    <article class="cartao" aria-live="polite">
+      <div class="faixa" id="cel-faixa"></div>
+      <div class="cartao-corpo">
+        <p class="suave" id="cel-data"></p>
+        <h2 id="cel-nome"></h2>
+        <p class="rubrica" id="cel-grau"></p>
+        <dl class="dados">
+          <div><dt>Tempo</dt><dd id="cel-tempo"></dd></div>
+          <div><dt>Cor</dt><dd id="cel-cor"></dd></div>
+          <div><dt>Leituras</dt><dd id="cel-ano"></dd></div>
+        </dl>
+        <ul class="marcas" id="cel-marcas"></ul>
+        <p class="suave fonte" id="cel-fonte"></p>
+      </div>
+    </article>
+    <div id="roteiro"></div>
+  </section>
+
+  <!-- MÚSICAS -->
+  <section id="tela-musicas" class="tela" hidden>
+    <h1 tabindex="-1">Músicas</h1>
+    <div id="musicas-corpo"><p class="suave">O repertório chega na próxima etapa.</p></div>
+  </section>
+
+  <!-- LEITURAS -->
+  <section id="tela-leituras" class="tela" hidden>
+    <h1 tabindex="-1">Leituras</h1>
+    <div id="leituras-corpo"><p class="suave">As leituras do dia chegam em uma próxima etapa.</p></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="tela-ajustes" class="tela" hidden>
+    <h1 tabindex="-1">Ajustes</h1>
+    <h3 id="rot-tema">Tema</h3>
+    <div class="linha cheia" role="group" aria-labelledby="rot-tema">
+      <button type="button" class="btn" data-tema-op="claro">Claro</button>
+      <button type="button" class="btn" data-tema-op="escuro">Escuro</button>
+    </div>
+    <div id="ajustes-extra"></div>
+    <h3>Aparelho</h3>
+    <div class="linha">
+      <button type="button" class="btn perigo" id="btn-restaurar-ajustes">Voltar aos ajustes iniciais</button>
+    </div>
+    <p class="suave" id="sobre">Cifras da Missa. Tudo fica guardado só neste aparelho.</p>
+  </section>
+
+  <!-- Telas extras (editor, tocar, lote) são montadas aqui pelo app.js -->
+  <section id="tela-extra" class="tela" hidden></section>
+</main>
+
+<nav class="abas" aria-label="Principal">
+  <a href="#hoje" data-aba="hoje">Missa</a>
+  <a href="#musicas" data-aba="musicas">Músicas</a>
+  <a href="#leituras" data-aba="leituras">Leituras</a>
+  <a href="#ajustes" data-aba="ajustes">Ajustes</a>
+</nav>
+
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+
+<dialog id="dlg" aria-labelledby="dlg-titulo">
+  <h2 id="dlg-titulo"></h2>
+  <div id="dlg-corpo"></div>
+  <div class="linha" id="dlg-botoes"></div>
+</dialog>
+
+<script src="lit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
