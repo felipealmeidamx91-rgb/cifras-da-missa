@@ -413,6 +413,7 @@
       btn('Colar cifra', function () { colarCifra(null); }),
       btn('Importar arquivos', function () { campoArquivos.click(); }),
       btn('Adicionar lista de títulos', adicionarLista),
+      btn('Carregar lista inicial', carregarListaInicial),
       btn('Classificar em lote', function () { ir('#lote'); })
     ]));
     corpo.appendChild(campoArquivos);
@@ -489,6 +490,74 @@
         aviso(r.novos.length + ' música(s) adicionada(s)' + (r.repetidos ? '; ' + r.repetidos + ' já existia(m).' : '.'));
       });
     });
+  }
+
+  // Lista inicial: só títulos de cantos muito conhecidos (sem letra nem cifra), já classificados.
+  // Formato: [título, momentos, tempos]
+  var LISTA_INICIAL = [
+    ['Eis-me aqui, Senhor', 'entrada', ''], ['Deixa a luz do céu entrar', 'entrada', ''],
+    ['Estaremos aqui reunidos', 'entrada', ''], ['Senhor, eis aqui o teu povo', 'entrada', ''],
+    ['Alegres vamos à casa do Pai', 'entrada', ''], ['O povo de Deus', 'entrada', ''],
+    ['Juntos como irmãos', 'entrada', ''], ['Hoje é tempo de louvar a Deus', 'entrada', ''],
+    ['Senhor, tende piedade de nós', 'ato', ''], ['Senhor, que viestes salvar', 'ato', ''],
+    ['Kyrie eleison', 'ato', ''],
+    ['Glória a Deus nas alturas', 'gloria', ''],
+    ['O Senhor é meu pastor', 'salmo', ''], ['Pelos prados e campinas', 'salmo comunhao', ''],
+    ['Aleluia', 'aclamacao', ''], ['Buscai primeiro o Reino de Deus', 'aclamacao', ''],
+    ['Eu vim para escutar', 'aclamacao', ''], ['A vossa Palavra, Senhor', 'aclamacao', ''],
+    ['Louvor e glória a ti, Senhor', 'aclamacao', 'quaresma'],
+    ['Ofertas singelas', 'ofertorio', ''], ['Sabes, Senhor', 'ofertorio', ''],
+    ['De mãos estendidas', 'ofertorio', ''], ['Minha vida tem sentido', 'ofertorio', ''],
+    ['A ti, meu Deus', 'ofertorio', ''], ['Os dons que trago aqui', 'ofertorio', ''],
+    ['Um coração para amar', 'ofertorio', ''],
+    ['Santo, Santo, Santo', 'santo', ''], ['Cordeiro de Deus', 'cordeiro', ''],
+    ['A barca (Tu te abeiraste da praia)', 'comunhao', ''], ['Eu quis comer esta ceia agora', 'comunhao', ''],
+    ['Vós sois o caminho, a verdade e a vida', 'comunhao', ''], ['O pão da vida', 'comunhao', ''],
+    ['Vem, e eu mostrarei', 'comunhao', ''], ['Antes da morte e ressurreição', 'comunhao', ''],
+    ['Prova de amor maior não há', 'comunhao', ''], ['É bom estarmos juntos', 'comunhao', ''],
+    ['Pão em todas as mesas', 'comunhao', ''], ['Cantar a beleza da vida', 'comunhao', ''],
+    ['Conheço um coração', 'comunhao acao', ''], ['Jesus Cristo, ontem, hoje e sempre', 'comunhao', ''],
+    ['Oração de São Francisco', 'acao', ''], ['Te amarei, Senhor', 'acao', ''],
+    ['Segura na mão de Deus', 'acao final', ''], ['Oração pela família', 'acao', ''],
+    ['Derrama, Senhor', 'final', ''], ['Missão de todos nós', 'final', ''],
+    ['Pelas estradas da vida', 'final mariano', ''],
+    ['Maria de Nazaré', 'mariano', ''], ['Imaculada, Maria de Deus', 'mariano', ''],
+    ['Mãezinha do céu', 'mariano', ''], ['Viva a Mãe de Deus e nossa', 'mariano', ''],
+    ['Dai-nos a bênção, ó Mãe querida', 'mariano final', ''], ['Com minha Mãe estarei', 'mariano', ''],
+    ['Santa Mãe Maria, nessa travessia', 'mariano', ''], ['Ensina teu povo a rezar', 'mariano', ''],
+    ['Tão sublime sacramento', 'adoracao', ''], ['Glória a Jesus na hóstia santa', 'adoracao', ''],
+    ['Bendito, louvado seja', 'adoracao', ''], ['Eu te adoro, hóstia divina', 'adoracao', ''],
+    ['Vem, Senhor Jesus', 'entrada', 'advento'], ['Ó vem, ó vem, Emanuel', 'entrada', 'advento'],
+    ['Senhor, vem salvar teu povo', 'entrada', 'advento'],
+    ['Noite feliz', 'comunhao final', 'natal'], ['Cristãos, vinde todos', 'entrada', 'natal'],
+    ['Vinde, cristãos, vinde à porfia', 'entrada final', 'natal'],
+    ['Pecador, agora é tempo', 'entrada', 'quaresma'], ['O vosso coração de pedra', 'entrada', 'quaresma'],
+    ['Eis o tempo de conversão', 'entrada', 'quaresma'], ['Vitória, tu reinarás', 'final', 'quaresma'],
+    ['O Senhor ressurgiu, aleluia', 'entrada', 'pascoa'], ['Cristo ressuscitou, aleluia', 'final', 'pascoa'],
+    ['Vem, Espírito Santo, vem', 'entrada', 'pascoa'], ['A nós descei, divina luz', 'entrada', 'pascoa'],
+    ['Envia teu Espírito, Senhor', 'salmo', 'pascoa']
+  ];
+
+  function carregarListaInicial() {
+    var r = titulosNovos(LISTA_INICIAL.map(function (i) { return i[0]; }).join('\n'),
+      musicas.map(function (m) { return m.titulo; }));
+    if (!r.novos.length) { aviso('A lista inicial já está toda no seu repertório.'); return; }
+    confirmar('Carregar a lista inicial?',
+      'Entram ' + r.novos.length + ' músicas conhecidas, só com o nome, já marcadas por momento e tempo. ' +
+      'A cifra você cola depois em cada uma. As que o grupo não canta podem ser excluídas.', 'Carregar')
+      .then(function (sim) {
+        if (!sim) return;
+        var novas = LISTA_INICIAL.filter(function (i) { return r.novos.indexOf(i[0]) >= 0; }).map(function (i) {
+          var m = novaMusica(i[0]);
+          m.momentos = i[1] ? i[1].split(' ') : [];
+          m.tempos = i[2] ? i[2].split(' ') : [];
+          return m;
+        });
+        salvarMusicas(novas).then(function () {
+          desenharLista();
+          aviso(novas.length + ' músicas adicionadas. Toque em uma delas para colar a cifra.');
+        });
+      });
   }
 
   // ---------- Importar arquivos ----------
@@ -769,6 +838,7 @@
     if (naFila) {
       tela.appendChild(el('p', { class: 'rubrica',
         text: (fila.pos + 1) + ' de ' + fila.ids.length + ' · ' + fila.rotulos[fila.pos] }));
+      if (fila.notas && fila.notas[fila.pos]) tela.appendChild(el('div', { class: 'caixa', text: fila.notas[fila.pos] }));
     }
     tela.appendChild(el('h1', { tabindex: '-1', text: m.titulo }));
     if (m.obs) tela.appendChild(el('p', { class: 'suave', text: m.obs }));
@@ -776,8 +846,12 @@
     else {
       tela.appendChild(el('div', { class: 'caixa aviso-caixa' }, [
         el('p', {}, [el('strong', { text: 'Esta música ainda não tem cifra.' })]),
-        el('p', { text: 'Copie a cifra em outro lugar e toque em "Colar cifra".' }),
-        el('div', { class: 'linha' }, [btn('Colar cifra', function () { colarCifra(m.id); }, 'principal')])
+        el('p', { text: 'Com internet: procure a cifra, copie o texto, volte aqui e toque em "Colar cifra". ' +
+          'Depois de colada, ela fica no aparelho e abre sem internet.' }),
+        el('div', { class: 'linha' }, [
+          el('a', { class: 'btn', target: '_blank', rel: 'noopener noreferrer', text: 'Procurar a cifra na internet',
+            href: m.link || 'https://www.google.com/search?q=' + encodeURIComponent('cifra ' + m.titulo) }),
+          btn('Colar cifra', function () { colarCifra(m.id); }, 'principal')])
       ]));
     }
     atualizar();
@@ -1049,7 +1123,12 @@
       caixa.appendChild(el('h2', { text: 'Roteiro da missa' }));
       caixa.appendChild(el('div', { class: 'linha cheia' }, [btn('▶ Tocar a missa', function () {
         fila = { pos: 0, ids: escolhidas.map(function (p) { return roteiro[p[0]]; }),
-          rotulos: escolhidas.map(function (p) { return p[1]; }) };
+          rotulos: escolhidas.map(function (p) { return p[1]; }),
+          notas: escolhidas.map(function (p) {
+            if (p[0] === 'aclamacao' && roteiro.versiculo) return 'Versículo: ' + roteiro.versiculo;
+            if (p[0] === 'salmo' && refrao) return 'Refrão: ' + refrao;
+            return '';
+          }) };
         ir('#tocar/' + fila.ids[0]);
       }, 'principal', { disabled: !escolhidas.length })]));
       caixa.appendChild(el('ul', { class: 'lista' }, passos.map(function (p) {
@@ -1059,9 +1138,26 @@
             el('span', { class: 'rubrica', text: p[1] }),
             p[0] === 'aclamacao' && !info.aleluia ? el('strong', { class: 'refrao', text: 'Sem Aleluia' }) : null,
             p[0] === 'salmo' && refrao ? el('span', { class: 'refrao', text: 'Refrão: ' + refrao }) : null,
+            p[0] === 'aclamacao' && roteiro.versiculo ? el('span', { class: 'refrao', text: 'Versículo: ' + roteiro.versiculo }) : null,
             m ? el('strong', { text: m.titulo }) : el('span', { class: 'suave', text: 'Nenhuma música escolhida' })
           ]),
-          el('div', { class: 'acoes' }, [btn(m ? 'Trocar' : 'Escolher', function () {
+          el('div', { class: 'acoes' }, [p[0] === 'aclamacao' ? btn('Versículo', function () {
+            // O versículo muda a cada missa e a fonte das leituras não o traz: o músico digita.
+            var campo = el('textarea', { id: 'campo-versiculo', rows: '3' });
+            campo.value = roteiro.versiculo || '';
+            dialogo({ titulo: 'Versículo da aclamação',
+              corpo: el('label', { class: 'campo' }, [
+                el('span', { text: 'A frase que o cantor canta entre os Aleluias. Deixe vazio para tirar.' }), campo]),
+              botoes: [{ texto: 'Cancelar', valor: null },
+                { texto: 'Salvar', classe: 'principal', valor: function () { return campo.value; } }]
+            }).then(function (texto) {
+              if (typeof texto !== 'string') return;
+              texto = texto.replace(/\s+/g, ' ').trim();
+              if (texto) roteiro.versiculo = texto; else delete roteiro.versiculo;
+              gravar();
+            });
+          }, '', { 'aria-label': (roteiro.versiculo ? 'Mudar' : 'Escrever') + ' o versículo da aclamação' }) : null,
+          btn(m ? 'Trocar' : 'Escolher', function () {
             escolherMusica(p[0], p[1], info.tempo).then(function (id) {
               if (!id) return;
               roteiro[p[0]] = id;
